@@ -1,6 +1,8 @@
 import json
+import os
 from pathlib import Path
 
+import sentry_sdk
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -40,6 +42,10 @@ MEDIA_TYPES = {
     components.Download.SVG: "image/svg+xml",
 }
 
+
+# Without SENTRY_DSN (tests, local development), nothing is reported.
+if dsn := os.environ.get("SENTRY_DSN"):
+    sentry_sdk.init(dsn=dsn, release=VERSION)
 
 app = FastAPI(title="Fico")
 # Consumers embed the components from their own origin: module scripts and the
